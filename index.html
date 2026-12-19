@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoordGuard · Where did the middle coordinate go?</title>
+<meta name="description" content="A difference of one billionth can remove a position. Change the join or try a different pair of axes to see which labels survive.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%229%22%20fill%3D%22%23132f40%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2389f1c6%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7%2010h22M7%2026h22M11%2010v16M25%2010v16M18%2010l2%2016%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2210%22%20r%3D%223%22%20fill%3D%22%23fae2a8%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{--night:#132f40;--accent:#00685e;--pale:#dff2e9;--shine:#89f1c6}
+
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f6f6f1;--paper:#fffffd;--line:#d7ddda;--ink:#172f39;--muted:#506470;--warn:#a63e22;--amber:#ffdf8b;--hot:#ffd6b8;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1040px,92%);margin:auto}
+header,nav,.brand,footer,.line,.row,.top,.options,.controls,.stats,.tag{display:flex;align-items:center}
+header,footer,.line,.row,.top,.stats{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:730;letter-spacing:-.7px;font-size:21px;gap:10px}
+.brand svg{width:35px;height:35px;flex:none}
+a{color:var(--accent);font-weight:610;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--ink)}
+button,a{touch-action:manipulation}
+button{border:1px solid #becac7;border-radius:7px;background:var(--paper);color:inherit;cursor:pointer;font:inherit;font-weight:620;padding:8px 13px;font-size:14px}
+button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc6500;outline-offset:3px}
+nav{gap:19px;font-size:14px}nav a{text-decoration:none}
+.top{margin-top:28px;gap:6px}
+#mark,.label,.eyebrow{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+#reset{font-size:14px;background:none;border:none;display:flex;align-items:center;gap:8px;color:var(--accent);padding:5px 7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.45vw,55px);line-height:1.13;letter-spacing:-.05em;margin:6px 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.03em}h3{font-size:16px}
+:lang(zh-CN) h1{letter-spacing:-.028em;line-height:1.3}
+#desc{font-size:17px;color:var(--muted);max-width:780px;margin-bottom:22px;text-wrap:pretty}
+code,.mono,.number{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row,.line,.controls,.options{gap:9px;flex-wrap:wrap}
+.controls{margin-bottom:18px;gap:12px 28px}
+.label,.eyebrow{color:var(--muted);margin-bottom:6px}
+.tag{gap:5px;font-size:13px;font-weight:600;background:var(--pale);color:var(--accent);display:inline-flex;border-radius:5px;padding:4px 9px;line-height:1.45}
+.warm{color:var(--warn);background:#ffebdb}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{padding:23px;border-radius:13px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.dark{color:#f6faf8;background-color:var(--night);background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:17px 17px;border-color:var(--night)}
+.dark .eyebrow,.dark .label{color:#c1d9d9}
+.stats{gap:18px;align-items:flex-start}
+.stats>div{min-width:0}
+.stats span,.muted{color:var(--muted);font-size:14px}
+.stats strong{font:650 clamp(27px,3vw,35px)/1.2 var(--mono);display:block;letter-spacing:-.055em;margin-top:4px}
+.dark .stats span,.dark .muted{color:#c9dce0}
+.dark strong{color:var(--shine)}
+.note{padding:16px 19px;border-left:4px solid var(--accent);background:var(--pale);margin-top:16px;border-radius:0 8px 8px 0}
+.note>div,.body{font-size:15px;margin-top:5px}
+.note.warn{background:#ffebdb;border-color:var(--warn)}
+.note.warn strong{color:var(--warn)}
+.line{padding:9px 0;font-size:15px}
+.line+.line{border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 8px}
+th{font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child>*{border-bottom:none}
+summary{font-size:14px;cursor:pointer;font-weight:620}
+footer{gap:12px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 36px;margin-top:24px;color:var(--muted);font-size:14px}
+footer p{max-width:640px}
+footer nav{flex-wrap:wrap;gap:5px 16px}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:13px}.card{padding:19px}.controls{gap:12px}.stats{gap:9px}}
+@media(max-width:550px){
+ header{padding:13px 0}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}
+ nav{gap:11px;font-size:13px}nav button{font-size:13px;padding:6px 9px}
+ .top{margin-top:16px}h1{font-size:30px}h2{font-size:19px}
+ #desc{font-size:15px;margin-bottom:16px}#mark,.label,.eyebrow{font-size:11px;letter-spacing:.06em}
+ .group,.options{width:100%}.options{gap:5px}.options button{padding:8px 5px;font-size:13px;flex:1}
+ .card{padding:14px}.line,.body,.note>div{font-size:14px}.note{padding:13px 14px;font-size:15px}
+ .stats strong{font-size:25px}.stats span,.muted{font-size:13px}
+ th,td{font-size:13px;padding:8px 4px}.tag{font-size:12px;padding:3px 6px}
+}
+@media(max-width:360px){.brand{font-size:16px}nav{gap:8px}.brand svg{width:24px;height:24px}nav button{padding:6px}h1{font-size:27px}.card{padding:11px}}
+
+.labelbox{margin:16px 0}.labelbox small{font:14px var(--mono);color:#ccdde4}
+.labelbox div{display:flex;gap:6px;margin-top:7px}.labelbox code{flex:1;text-align:center;border-radius:6px;padding:14px 2px;background:#20495a;color:var(--shine);font-weight:650;min-width:0}
+.labelbox code.diff{flex:2.4;background:#523b35;color:var(--amber);outline:1px solid #e89866}
+.matrix{margin:14px 0}.output{padding:20px 16px}
+.matrix table{border-collapse:separate;border-spacing:4px;text-align:center;font-family:var(--mono)}
+.matrix table :is(th,td){text-align:center;padding:6px 4px;border:0;font-weight:550}
+.present{background:var(--pale);color:var(--accent);border-radius:5px}.missing{background:#ffebdb;color:var(--warn);border-radius:5px}
+.paths{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.paths .tag{background:white;font-family:var(--mono);white-space:normal}
+.refusal{padding:18px 0;color:var(--warn);font-weight:650}
+@media(max-width:450px){.labelbox code{font-size:14px}.output{padding:13px 10px}.matrix table :is(th,td){font-size:12px;padding:6px 2px}.paths .tag{font-size:11px}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#132f40"/><g fill="none" stroke="#89f1c6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10h22M7 26h22M11 10v16M25 10v16M18 10l2 16"/><circle cx="18" cy="10" r="3" fill="#fae2a8" stroke="none"/></g></svg>CoordGuard</div>
+<nav><a href="https://github.com/loaff123/coordguard">GitHub ↗</a><button id="lang">简体中文</button></nav></header>
+<main><div class="top"><span id="mark">xarray / coordinate alignment</span><button id="reset">Reset</button></div>
+<h1 id="heading">Where did the middle coordinate go?</h1>
+<p id="desc">A difference of one billionth can remove a position. Change the join or try a different pair of axes to see which labels survive.</p>
+<noscript>Enable JavaScript for this interactive example. 请启用 JavaScript 查看交互示例。</noscript>
+<div id="demo"></div>
+</main>
+<footer><p id="legal">These examples use coordinate labels from the repository. The browser models the alignment and never opens a NetCDF file.</p><nav><a id="source" href="https://github.com/loaff123/coordguard/tree/main/examples">View example ↗</a><a id="read" href="https://github.com/loaff123/coordguard#readme">Read the method ↗</a></nav></footer>
+<script>
+function shell(app,options){
+ 'use strict';
+ const el=s=>document.getElementById(s);
+ let zh=location.hash==='#zh',state={...options.start};
+ const t=(a,b)=>zh?b:a;
+ const text=(id,v)=>el(id).textContent=v;
+ const num=n=>String(Number(n.toFixed(3)));
+ const tag=(body,cl='')=>`<span class="tag ${cl}">${body}</span>`;
+ const group=(key,items,label)=>`<div class="group" role="group" aria-label="${label}"><div class="label">${label}</div><div class="options">${items.map(([v,name])=>`<button id="${key}-${v}" data-key="${key}" data-value="${v}" aria-pressed="${state[key]===v}">${name}</button>`).join('')}</div></div>`;
+ const stat=(label,value,id='')=>`<div><span>${label}</span><strong id="${id||'field'+label.replace(/\s/g,'-')}">${value}</strong></div>`;
+ const line=(a,b)=>`<div class="line"><span>${a}</span><span>${b}</span></div>`;
+ const note=(a,b,cl='')=>`<div class="note ${cl}"><strong>${a}</strong><div>${b}</div></div>`;
+ function render(){
+  const focus=document.activeElement?.id;
+  document.documentElement.lang=zh?'zh-CN':'en';
+  text('lang',t('简体中文','English'));el('lang').lang=t('zh-CN','en');
+  text('reset',t('Reset','重置'));
+  text('heading',t(...options.heading));text('desc',t(...options.desc));
+  text('source',t('View example ↗','查看样例 ↗'));text('read',t('Read the method ↗','方法说明 ↗'));
+  text('legal',t(...options.legal));text('mark',t(...options.mark));
+  document.title=options.name+' · '+t(...options.heading);
+  const out=app(state,{t,num,tag,group,stat,line,note},options.data);
+  el('demo').innerHTML=out;
+  if(focus)el(focus)?.focus({preventScroll:true});
+ }
+ el('demo').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-key]');
+  if(!b)return;
+  state[b.dataset.key]=b.dataset.value;
+  render();
+  if(document.activeElement===document.body)el(b.id)?.focus({preventScroll:true});
+ });
+ el('reset').onclick=()=>{state={...options.start};render()};
+ el('lang').onclick=()=>{location.hash=t('zh','en')};
+ window.addEventListener('hashchange',()=>{zh=location.hash==='#zh';render()});
+ render();
+}
+function coord(s,{t,group,stat,tag,note},data){
+ const {a,b,tol}=data[s.case],broadcast=s.case==='broadcast',all=[...new Set([...a,...b])].sort((a,b)=>a-b);
+ const same=all.filter(x=>a.includes(x)&&b.includes(x));
+ const out=s.join==='inner'?same:all;
+ const reject=!broadcast&&s.join==='exact'&&same.length!==all.length;
+ const size=broadcast?a.length*b.length:reject?null:out.length;
+ const mode=t('Axis example','坐标示例');
+ let top=group('case',[['near',t('Close labels','微小差异')],['ambiguous',t('Two matches','两种配对')],['broadcast',t('Different names','维度异名')]],mode);
+ if(!broadcast)top+=group('join',[['inner',t('Inner','交集')],['outer',t('Outer','并集')],['exact',t('Exact','严格一致')]],t('Join','对齐方式'));
+ const label=(v,side)=>`<div class="labelbox"><small>${side}</small><div>${v.map(x=>`<code class="${same.includes(x)||broadcast?'':'diff'}">${x}</code>`).join('')}</div></div>`;
+ const miss=t('fill','填充');
+ function row(side,vals){return `<tr><th>${side}</th>${out.map(x=>`<td class="${vals.includes(x)?'present':'missing'}">${vals.includes(x)?'✓':miss}</td>`).join('')}</tr>`}
+ const names=['A · x',broadcast?'B · longitude':'B · x'];
+ const pairs=[];
+ if(!broadcast){
+  // Enumerate all one-to-one matches for these two tiny coordinate lists.
+  function extend(path){
+   if(path.length===a.length){pairs.push(path);return}
+   b.forEach((v,i)=>{if(!path.includes(i)&&Math.abs(a[path.length]-v)<=tol)extend([...path,i])});
+  }
+  extend([]);
+ }
+ const stats=stat(t('Output slots','输出位置'),size??'—','slots')+stat(broadcast?t('Input lengths','输入长度'):t('Exact matches','精确匹配'),broadcast?'3 × 3':same.length,'matches');
+ let result=broadcast?`<div class="matrix"><table><thead><tr><th>x ↓</th>${b.map(z=>`<th>${z}</th>`).join('')}</tr></thead><tbody>${a.map(x=>`<tr><th>${x}</th>${b.map(y=>`<td class="present">${x}, ${y}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:
+ reject?`<div class="refusal">${t('Operation refused','操作被拒绝')}</div>`:size===0?`<div class="refusal">∅ · ${t('No shared labels','没有共同标签')}</div>`:
+ `<div class="matrix"><table><thead><tr><th>x</th>${out.map(z=>`<th>${z}</th>`).join('')}</tr></thead><tbody>${row('A',a)}${row('B',b)}</tbody></table></div>`;
+ const desc=broadcast?t('Rows use x. Columns use longitude. Each coordinate pair creates one output slot.','行沿 x 轴，列沿 longitude 轴。每个坐标组合都形成一个输出位置。'):reject?t('Exact alignment requires identical coordinate labels.','严格一致模式要求两个坐标列表完全相同。'):s.join==='inner'?t(`${a.length-size} dropped from A and ${b.length-size} from B. Only shared labels remain.`,`A 和 B 各丢弃 ${a.length-size} 个位置，只留下共同标签。`):t(`${size-a.length} fill positions in A and ${size-b.length} in B. A check mark means the label was present.`,`A 和 B 各有 ${size-a.length} 个填充位置。勾号表示原本存在此标签。`);
+ const rationale=broadcast?note(t('The dimension name changes the shape','维度名称会改变形状'),t('Both lists contain 0, 1 and 2. Different dimension names create a Cartesian product. Check what each axis represents before renaming it.','两列都是 0、1、2。不同维度名会产生笛卡尔积。重命名前需要先确认坐标的实际含义。')):note(t(`Separate tolerance check · ${pairs.length} complete mapping${pairs.length===1?'':'s'}`,`独立容差检查 · ${pairs.length} 种完整配对`),`<div class="paths">${pairs.map(p=>tag(p.map((j,i)=>`${a[i]} ↔ ${b[j]}`).join('　'))).join('')}</div>`+t(`At an absolute tolerance of ${tol}, ${pairs.length===1?'one mapping works':'either mapping works'}. This check leaves the exact join unchanged.`,`绝对容差为 ${tol} 时，${pairs.length===1?'只有一种配对可行':'两种配对都可行'}。容差检查不会改变上面的精确对齐结果。`));
+ return `<div class="controls">${top}</div><div class="grid"><section class="card dark"><div class="eyebrow">${t('Input coordinates','输入坐标')}</div>${label(a,names[0])}${label(b,names[1])}</section><section class="card output" aria-live="polite"><div class="stats">${stats}</div>${result}<p class="muted">${desc}</p></section></div>${rationale}`;
+}
+shell(coord,{
+  "name": "CoordGuard",
+  "mark": [
+    "xarray / coordinate alignment",
+    "xarray · 坐标对齐"
+  ],
+  "heading": [
+    "Where did the middle coordinate go?",
+    "中间的坐标去哪了？"
+  ],
+  "desc": [
+    "A difference of one billionth can remove a position. Change the join or try a different pair of axes to see which labels survive.",
+    "十亿分之一的差异，就可能让一个位置消失。切换对齐方式或坐标示例，观察哪些标签会保留。"
+  ],
+  "legal": [
+    "These examples use coordinate labels from the repository. The browser models the alignment and never opens a NetCDF file.",
+    "示例使用仓库中的坐标标签。页面模拟对齐过程，不读取 NetCDF 文件。"
+  ],
+  "colors": [
+    "#132f40",
+    "#00685e",
+    "#dff2e9",
+    "#89f1c6"
+  ],
+  "icon": "<path d=\"M7 10h22M7 26h22M11 10v16M25 10v16M18 10l2 16\"/><circle cx=\"18\" cy=\"10\" r=\"3\" fill=\"#fae2a8\" stroke=\"none\"/>",
+  "source": "examples",
+  "folder": true,
+  "start": {
+    "case": "near",
+    "join": "inner"
+  },
+  "data": {
+    "near": {
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        0,
+        1.000000001,
+        2
+      ],
+      "tol": 1e-8
+    },
+    "ambiguous": {
+      "a": [
+        0,
+        0.1
+      ],
+      "b": [
+        0.04,
+        0.06
+      ],
+      "tol": 0.1
+    },
+    "broadcast": {
+      "a": [
+        0,
+        1,
+        2
+      ],
+      "b": [
+        0,
+        1,
+        2
+      ]
+    }
+  }
+});
+</script>
+</body></html>
