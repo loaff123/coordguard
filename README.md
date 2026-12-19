@@ -1,5 +1,9 @@
 # CoordGuard
 
+**Interactive demo** · [Compare coordinate joins](https://loaff123.github.io/coordguard/)
+
+**交互演示** · [查看坐标合并差异](https://loaff123.github.io/coordguard/#zh)
+
 **Before combining two labeled arrays, see which positions disappear, become fills, or expand through dimension-name broadcasting.** Optionally prove whether an explicit absolute tolerance admits zero, one, or several complete one-to-one numeric correspondences.
 
 CoordGuard is an offline, read-only coordinate audit. It extracts bounded coordinates and metadata from two selected NetCDF4 variables, predicts a binary xarray alignment, and writes complete JSON plus a standalone HTML summary. It never reads selected scientific payloads, changes data, converts units, guesses dimension renames, interpolates, reprojects, or certifies physical equivalence.
